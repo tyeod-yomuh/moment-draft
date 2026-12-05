@@ -2,447 +2,61 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>没发出去的那条朋友圈</title>
-<meta name="description" content="一条写好了、又删掉的朋友圈草稿。">
-<link rel="preconnect" href="https://miaoda.feishu.cn">
-<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天长第一黑猪</title>
+<meta name="description" content="一条没发出去的朋友圈。">
 <style>
-  :root{
-    --ink:#1b1a18;
-    --ink-soft:#6a6660;
-    --ink-faint:#9e9891;
-    --paper:#ffffff;
-    --bg-1:#f6f3ec;
-    --bg-2:#eae4d8;
-    --accent:#c8433a;
-    --line:#eee9e1;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;}
+  html{-webkit-text-size-adjust:100%;}
   body{
-    font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-    background:
-      radial-gradient(120% 90% at 15% 0%, #fdfbf6 0%, transparent 55%),
-      radial-gradient(110% 90% at 100% 100%, #e7e0d2 0%, transparent 60%),
-      linear-gradient(160deg,var(--bg-1) 0%,var(--bg-2) 100%);
-    color:var(--ink);
-    min-height:100dvh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:clamp(16px,4vw,48px) 16px;
-    overflow-x:hidden;
+    margin:0;
+    padding:0 22px 80px;
+    background:#fff;
+    color:#1c1c1c;
+    font-family:"Songti SC","Noto Serif SC","SimSun",serif;
   }
-  /* 背景里若有若无的一层颗粒感 */
-  body::after{
-    content:"";
-    position:fixed;inset:0;
-    pointer-events:none;
-    opacity:.55;
-    background-image:radial-gradient(rgba(0,0,0,.045) .5px, transparent .5px);
-    background-size:3px 3px;
-    mix-blend-mode:multiply;
+  .wrap{max-width:660px;margin:0 auto;}
+  header{
+    padding:56px 0 18px;
+    border-bottom:1px solid #dcdcdc;
+    margin-bottom:34px;
   }
-
-  .stage{
-    position:relative;
-    width:min(400px,100%);
+  h1{
+    margin:0;
+    font-size:30px;
+    font-weight:700;
+    letter-spacing:.06em;
+    line-height:1.4;
   }
-
-  .phone{
-    position:relative;
-    background:var(--paper);
-    border-radius:34px;
-    box-shadow:
-      0 1px 0 rgba(255,255,255,.9) inset,
-      0 2px 6px rgba(38,32,24,.06),
-      0 24px 60px -18px rgba(46,38,28,.30),
-      0 4px 90px -40px rgba(46,38,28,.35);
-    overflow:hidden;
-    animation:rise .9s cubic-bezier(.22,.9,.3,1) both;
-  }
-  @keyframes rise{
-    from{opacity:0;transform:translateY(18px) scale(.985);}
-    to{opacity:1;transform:none;}
-  }
-
-  /* ===== 顶栏：朋友圈详情页的导航 ===== */
-  .nav{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:14px 18px 10px;
-    border-bottom:1px solid var(--line);
-    background:rgba(255,255,255,.92);
-    position:sticky;top:0;z-index:6;
-  }
-  .nav-left{display:flex;align-items:center;gap:6px;}
-  .chev{
-    width:11px;height:11px;
-    border-left:2.2px solid var(--ink);
-    border-bottom:2.2px solid var(--ink);
-    transform:rotate(45deg);
-    border-radius:1px;
-    opacity:.85;
-  }
-  .nav-title{
-    font-size:15.5px;font-weight:500;letter-spacing:.02em;
-  }
-  .nav-right{display:flex;align-items:center;gap:14px;opacity:.75;}
-  .dot-c{width:5px;height:5px;border-radius:50%;background:var(--ink);}
-
-  /* ===== 作者行 ===== */
-  .author{
-    display:flex;align-items:center;gap:11px;
-    padding:20px 20px 0;
-  }
-  .avatar{
-    width:44px;height:44px;flex:none;
-    border-radius:10px;
-    background:linear-gradient(150deg,#2f2c28,#514a42 60%,#8a7f6f);
-    color:#f4efe4;
-    display:flex;align-items:center;justify-content:center;
-    font-family:"Noto Serif SC",serif;
-    font-size:20px;font-weight:600;
-    letter-spacing:.04em;
-    box-shadow:0 4px 12px -4px rgba(40,34,26,.5);
-  }
-  .author-meta{display:flex;flex-direction:column;gap:4px;min-width:0;}
-  .author-name{
-    font-size:15.5px;font-weight:600;letter-spacing:.02em;
-    color:#3a4a72;
-    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  }
-  .draft-tag{
-    font-size:10.5px;font-weight:500;letter-spacing:.14em;
-    color:var(--ink-faint);
-    border:1px solid #e3ddd3;
-    border-radius:3px;
-    padding:1.5px 5px;
-    line-height:1.5;
-    transition:all .4s ease;
-  }
-  .draft-tag.is-dead{
-    color:#b9b2a9;border-color:#eae5dd;text-decoration:line-through;
-  }
-  .author-time{
-    font-size:11.5px;color:var(--ink-faint);letter-spacing:.06em;
-    font-weight:300;
-  }
-
-  /* ===== 正文 ===== */
-  .post{
-    padding:16px 20px 0;
-  }
-  .post p{
-    font-family:"Noto Serif SC","Songti SC",serif;
-    font-size:17px;
-    font-weight:400;
-    line-height:2.05;
+  .text{
+    font-size:19px;
+    line-height:2.1;
     letter-spacing:.02em;
-    color:var(--ink);
     text-align:justify;
-    word-break:break-all;
   }
-  .post p + p{margin-top:.1em;}
-  .post .clause{
-    display:inline;
-    opacity:0;
-    animation:fadeUp .8s ease forwards;
-  }
-  .post .l1{animation-delay:.55s}
-  .post .l2{animation-delay:1.15s}
-  .post .l3{animation-delay:1.75s}
-  @keyframes fadeUp{
-    from{opacity:0;filter:blur(3px);}
-    to{opacity:1;filter:blur(0);}
-  }
-  .nv{
-    position:relative;
-    white-space:nowrap;
-    color:#2b2b2b;
-  }
-  .nv::after{
-    content:"";
-    position:absolute;left:0;right:0;bottom:3px;height:6px;
-    background:linear-gradient(90deg,rgba(200,67,58,.16),rgba(200,67,58,.04));
-    border-radius:2px;
-    z-index:-1;
-  }
-  .redact{
-    display:inline-block;
-    color:#b8b2a8;
-    letter-spacing:.14em;
-    filter:blur(.7px);
-    transform:translateY(1px);
-  }
-
-  /* ===== 定位 / 附件行 ===== */
-  .meta-line{
-    display:flex;align-items:center;gap:6px;
-    padding:14px 20px 0;
-    font-size:11.5px;color:#7f8bb0;letter-spacing:.04em;font-weight:300;
-  }
-  .pin{
-    width:9px;height:9px;border:1.5px solid currentColor;
-    border-radius:50% 50% 50% 0;
-    transform:rotate(-45deg);
-    opacity:.85;
-  }
-
-  /* ===== 操作区 ===== */
-  .actions{
-    display:flex;align-items:center;justify-content:space-between;
-    margin:22px 20px 0;
-    padding-top:16px;
-    border-top:1px solid var(--line);
-  }
-  .ghost-btns{display:flex;gap:18px;color:var(--ink-soft);opacity:.7;}
-  .ghost{
-    display:flex;align-items:center;gap:5px;
-    font-size:12.5px;font-weight:300;letter-spacing:.03em;
-    background:none;border:none;cursor:pointer;color:inherit;font-family:inherit;
-  }
-  .ghost svg{width:14px;height:14px;}
-
-  .send-wrap{display:flex;align-items:center;gap:10px;}
-  .send{
-    font-family:inherit;
-    font-size:13px;font-weight:500;letter-spacing:.12em;
-    color:#fff;
-    background:var(--accent);
-    border:none;border-radius:6px;
-    padding:8px 17px;
-    cursor:pointer;
-    box-shadow:0 5px 14px -7px rgba(200,67,58,.85);
-    transition:transform .18s ease, box-shadow .3s ease, background .35s ease, color .35s ease;
-  }
-  .send:hover{transform:translateY(-1px);box-shadow:0 8px 20px -8px rgba(200,67,58,.9);}
-  .send:active{transform:scale(.97);}
-  .send.is-dead{
-    background:#f2efe9;
-    color:#b4aca2;
-    box-shadow:none;
-    cursor:default;
-    transform:none;
-  }
-  .send.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97);}
-  @keyframes shake{
-    10%,90%{transform:translateX(-1px)}
-    20%,80%{transform:translateX(2px)}
-    30%,50%,70%{transform:translateX(-4px)}
-    40%,60%{transform:translateX(4px)}
-  }
-
-  .cancel{
-    font-family:inherit;font-size:12.5px;font-weight:300;color:var(--ink-faint);
-    background:none;border:none;cursor:pointer;letter-spacing:.06em;
-    padding:6px 2px;
-    transition:opacity .3s ease;
-  }
-  .cancel:hover{color:var(--ink-soft);}
-
-  /* ===== 评论预览 ===== */
-  .comments{
-    margin-top:18px;
-    padding:14px 20px 20px;
-    background:linear-gradient(to bottom,#fffefb,#faf7f1);
-    border-top:1px solid var(--line);
-  }
-  .cmt{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.7;}
-  .cmt + .cmt{margin-top:11px;}
-  .cmt-av{
-    width:24px;height:24px;flex:none;border-radius:5px;
-    background:#e8e2d7;
-    display:flex;align-items:center;justify-content:center;
-    font-size:11px;color:#8c8375;font-weight:500;
-  }
-  .cmt-name{color:#4a5a86;font-weight:500;font-size:12.5px;}
-  .cmt-text{color:#57534c;font-weight:300;font-size:12.5px;margin-top:1px;}
-  .cmt-typed::after{
-    content:"";
-    display:inline-block;
-    width:1px;height:11px;
-    background:#b9b0a3;
-    margin-left:2px;
-    vertical-align:-1px;
-    animation:blink 1.1s steps(1) infinite;
-  }
-  @keyframes blink{50%{opacity:0}}
-
-  /* ===== 底注 ===== */
-  .caption{
-    text-align:center;
-    margin-top:22px;
-    font-family:"Noto Serif SC",serif;
-    font-size:12.5px;
-    color:#a29a8d;
-    letter-spacing:.14em;
-    font-weight:400;
-    opacity:0;
-    animation:fadeUp 1s ease 2.6s forwards;
-  }
-  .caption span{
-    display:inline-block;
-    padding-bottom:6px;
-    border-bottom:1px solid rgba(162,154,141,.35);
-  }
-
-  /* ===== toast ===== */
-  .toast{
-    position:fixed;
-    left:50%;bottom:max(28px,6vh);
-    transform:translate(-50%,14px);
-    background:rgba(28,26,24,.92);
-    color:#f7f4ee;
+  footer{
+    margin-top:56px;
     font-size:13px;
-    letter-spacing:.04em;
-    padding:11px 20px;
-    border-radius:999px;
-    backdrop-filter:blur(8px);
-    white-space:nowrap;
-    opacity:0;
-    pointer-events:none;
-    transition:opacity .35s ease, transform .35s cubic-bezier(.22,.9,.3,1);
-    z-index:50;
-    box-shadow:0 14px 40px -14px rgba(0,0,0,.5);
+    color:#9a9a9a;
+    letter-spacing:.08em;
   }
-  .toast.on{opacity:1;transform:translate(-50%,0);}
-
-  @media (max-width:420px){
-    body{align-items:flex-start;padding-top:22px;padding-bottom:30px;}
-    .phone{border-radius:26px;}
-    .post p{font-size:16.5px;line-height:2;}
-  }
-  @media (prefers-reduced-motion:reduce){
-    *{animation:none!important;transition:none!important;}
-    .post .clause{opacity:1;}
-    .caption{opacity:1;}
+  @media (max-width:480px){
+    header{padding-top:38px;}
+    h1{font-size:25px;}
+    .text{font-size:17px;line-height:2;}
   }
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<main class="stage">
-  <article class="phone">
+  <header>
+    <h1>天长第一黑猪</h1>
+  </header>
 
-    <!-- ===== 顶栏 ===== -->
-    <header class="nav">
-      <div class="nav-left">
-        <span class="chev" aria-hidden="true"></span>
-        <span class="nav-title">朋友圈</span>
-      </div>
-      <div class="nav-right">
-        <span class="dot-c"></span>
-        <span class="dot-c" style="width:14px;height:5px;border-radius:3px;"></span>
-      </div>
-    </header>
+  <p class="text">本来呢，准备发个朋友圈，用语言阴阳或者是调侃某某某的，但是呢。又怕他听不懂所以呢，就不发了😂</p>
 
-    <!-- ===== 作者 ===== -->
-    <div class="author">
-      <div class="avatar">世</div>
-      <div class="author-meta">
-        <div class="author-name">
-          世男一
-          <span class="draft-tag" id="draftTag">草 稿</span>
-        </div>
-        <div class="author-time" id="timeLine">刚刚 编辑于手机 · 未公开</div>
-      </div>
-    </div>
+  <footer>一条没发出去的草稿</footer>
 
-    <!-- ===== 正文 ===== -->
-    <div class="post">
-      <p>
-        <span class="clause l1">本来呢，准备发个朋友圈，</span>
-        <span class="clause l2">用语言<span class="nv">阴阳</span>或者是<span class="nv">调侃</span><span class="redact">某某某</span>的，</span>
-        <span class="clause l3">但是呢。又怕他听不懂所以呢，就不发了😂</span>
-      </p>
-    </div>
-
-    <div class="meta-line">
-      <span class="pin" aria-hidden="true"></span>
-      <span>仅自己可见</span>
-    </div>
-
-    <!-- ===== 操作 ===== -->
-    <div class="actions">
-      <div class="ghost-btns">
-        <button class="ghost" type="button" aria-label="点赞">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 10v10H4V10h3Z"/><path d="M7 10l4-7c1.6 0 2.6 1.2 2.4 2.6L13 10h5.4c1.3 0 2.2 1.2 1.8 2.4l-1.7 6c-.2.9-1 1.6-2 1.6H7"/></svg>
-          <span>赞</span>
-        </button>
-        <button class="ghost" type="button" aria-label="评论">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-3.2-6.4"/><path d="M20 4v5h-5"/></svg>
-          <span>评论</span>
-        </button>
-      </div>
-
-      <div class="send-wrap">
-        <button class="cancel" type="button" id="cancelBtn">算了，删掉</button>
-        <button class="send" type="button" id="sendBtn">发 送</button>
-      </div>
-    </div>
-
-    <!-- ===== 评论区 ===== -->
-    <div class="comments">
-      <div class="cmt">
-        <span class="cmt-av">你</span>
-        <div>
-          <div class="cmt-name">世男一（作者本人）</div>
-          <div class="cmt-text cmt-typed" id="selfComment">他要是看得懂，我就不用憋着了</div>
-        </div>
-      </div>
-    </div>
-
-  </article>
-
-  <div class="caption"><span>没发出去的，往往才是最好笑的那条</span></div>
-</main>
-
-<div class="toast" id="toast"></div>
-
-<script>
-(function(){
-  var sendBtn  = document.getElementById('sendBtn');
-  var cancelBtn= document.getElementById('cancelBtn');
-  var draftTag = document.getElementById('draftTag');
-  var timeLine = document.getElementById('timeLine');
-  var toast    = document.getElementById('toast');
-  var selfCmt  = document.getElementById('selfComment');
-  var timer;
-
-  function showToast(text){
-    toast.textContent = text;
-    toast.classList.add('on');
-    clearTimeout(timer);
-    timer = setTimeout(function(){ toast.classList.remove('on'); }, 2600);
-  }
-
-  var already = false;
-
-  function retire(){
-    if(already) return;
-    already = true;
-    draftTag.textContent = '未 发 送';
-    draftTag.classList.add('is-dead');
-    timeLine.textContent = '草稿箱 · 永不上线';
-    sendBtn.textContent = '已保存';
-    sendBtn.classList.add('is-dead');
-    sendBtn.disabled = true;
-    selfCmt.classList.remove('cmt-typed');
-    showToast('他大概真的听不懂 😂 那就先算了');
-  }
-
-  sendBtn.addEventListener('click', function(){
-    sendBtn.classList.remove('shake');
-    void sendBtn.offsetWidth;
-    sendBtn.classList.add('shake');
-    setTimeout(retire, 380);
-  });
-
-  cancelBtn.addEventListener('click', function(){
-    if(already){ showToast('已经在草稿箱躺平了'); return; }
-    retire();
-  });
-})();
-</script>
+</div>
+</body>
 </html>
